@@ -50,6 +50,13 @@ const BAR_COLORS = [
   '#845EF7','#FF8787','#10B981','#F59E0B'
 ];
 
+const AI_TOOLS = [
+  'ChatGPT', 'Claude', 'Gemini', 'Microsoft Copilot', 'Gamma', 'Canva',
+  'DeepSeek', 'Midjourney', 'DALL-E', 'Perplexity', 'Suno', 'NotebookLM',
+  'Notion AI', 'Grammarly', 'ElevenLabs', 'Runway', 'Leonardo AI',
+  'Character.AI', 'Poe', 'HeyGen', 'Synthesia', 'Meta AI', 'Grok'
+];
+
 const normalize = (name) => {
   if (!name) return '';
   const c = name.trim().toLowerCase();
@@ -116,9 +123,14 @@ function App() {
   const totalVotes = ranked.reduce((s, r) => s + r.count, 0);
   const maxCount   = ranked[0]?.count || 1;
 
+  const resolveValue = (v) => v.startsWith('__other__:') ? v.slice('__other__:'.length) : v;
+
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const tools = [tool1, tool2, tool3].filter(t => t.trim()).map(normalize);
+    const tools = [tool1, tool2, tool3]
+      .map(resolveValue)
+      .filter(t => t && t !== '__other__' && t.trim())
+      .map(normalize);
     if (!tools.length) return;
     setSubmitting(true);
     setSubmitError('');
@@ -193,20 +205,28 @@ function App() {
                 </div>
 
                 <div className="space-y-4 max-w-md mx-auto">
-                  {[[tool1,setTool1,'כלי ה-AI הראשון שלי...',true],[tool2,setTool2,'כלי נוסף (רשות)...',false],[tool3,setTool3,'כלי שלישי (רשות)...',false]].map(([val,set,ph,req],i) => (
+                  {[[tool1,setTool1,'בחרו כלי ה-AI הראשון שלכם',true],[tool2,setTool2,'כלי נוסף (רשות)',false],[tool3,setTool3,'כלי שלישי (רשות)',false]].map(([val,set,ph,req],i) => (
                     <div key={i} className="relative group">
-                      <span className="absolute right-4 top-1/2 -translate-y-1/2 flex items-center justify-center w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold text-sm group-focus-within:bg-orange-100 group-focus-within:text-orange-600 transition-colors">
+                      <span className="absolute right-4 top-1/2 -translate-y-1/2 flex items-center justify-center w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold text-sm group-focus-within:bg-orange-100 group-focus-within:text-orange-600 transition-colors z-10 pointer-events-none">
                         {i+1}
                       </span>
-                      <input type="text" required={req} value={val} onChange={e=>set(e.target.value)}
-                        placeholder={ph}
-                        className="w-full pr-16 pl-4 py-4 bg-slate-50 border-2 border-slate-100 rounded-xl font-medium placeholder-slate-400 focus:outline-none focus:bg-white focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 transition-all text-right" />
+                      <select required={req} value={val} onChange={e=>set(e.target.value)}
+                        className="w-full pr-16 pl-4 py-4 bg-slate-50 border-2 border-slate-100 rounded-xl font-medium focus:outline-none focus:bg-white focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 transition-all text-right">
+                        <option value="">{ph}</option>
+                        {AI_TOOLS.map(t => <option key={t} value={t}>{t}</option>)}
+                        <option value="__other__">כלי אחר (לא ברשימה)...</option>
+                      </select>
+                      {val === '__other__' && (
+                        <input type="text" autoFocus placeholder="כתבו את שם הכלי..."
+                          onChange={e=>set(e.target.value ? `__other__:${e.target.value}` : '__other__')}
+                          className="w-full mt-2 pr-4 pl-4 py-3 bg-white border-2 border-orange-200 rounded-xl font-medium placeholder-slate-400 focus:outline-none focus:border-orange-500 transition-all text-right" />
+                      )}
                     </div>
                   ))}
                 </div>
 
                 <div className="text-center pt-2 space-y-3">
-                  <button type="submit" disabled={submitting || !tool1.trim()}
+                  <button type="submit" disabled={submitting || !resolveValue(tool1).trim() || resolveValue(tool1) === '__other__'}
                     className="w-full max-w-xs py-4 px-8 text-white font-bold rounded-xl shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-0.5 disabled:opacity-50 disabled:cursor-not-allowed"
                     style={{background:'linear-gradient(135deg,#ED6C44,#D84315)',boxShadow:'0 8px 16px -4px rgba(237,108,68,.4)'}}>
                     {submitting ? 'שולח...' : 'שלח תשובות לסקר 🚀'}
