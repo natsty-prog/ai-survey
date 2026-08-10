@@ -196,7 +196,7 @@ function App() {
         {!submitted && !viewResults ? (
           <div className="bg-white rounded-2xl shadow-xl border border-slate-100 overflow-hidden">
             <div className="p-6 md:p-10">
-              <form onSubmit={handleSubmit} className="space-y-8">
+              <div className="space-y-8">
                 <div className="text-center space-y-2">
                   <p className="text-lg md:text-xl font-medium text-slate-700 leading-relaxed">
                     מהם כלי הבינה המלאכותית הכי שימושיים לכם בלמידה?
@@ -226,7 +226,7 @@ function App() {
                 </div>
 
                 <div className="text-center pt-2 space-y-3">
-                  <button type="submit" disabled={submitting || !resolveValue(tool1).trim() || resolveValue(tool1) === '__other__'}
+                  <button type="button" onClick={handleSubmit} disabled={submitting || !resolveValue(tool1).trim() || resolveValue(tool1) === '__other__'}
                     className="w-full max-w-xs py-4 px-8 text-white font-bold rounded-xl shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-0.5 disabled:opacity-50 disabled:cursor-not-allowed"
                     style={{background:'linear-gradient(135deg,#ED6C44,#D84315)',boxShadow:'0 8px 16px -4px rgba(237,108,68,.4)'}}>
                     {submitting ? 'שולח...' : 'שלח תשובות לסקר 🚀'}
@@ -235,7 +235,7 @@ function App() {
                     <p className="text-red-600 text-sm font-medium max-w-sm mx-auto">⚠️ {submitError}</p>
                   )}
                 </div>
-              </form>
+              </div>
             </div>
             <div className="bg-slate-50 px-6 py-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
               <span className="flex items-center gap-1.5">
